@@ -48,11 +48,17 @@ class WidgetConfigureSmallActivity : Activity() {
                 return@setOnClickListener
             }
 
+            val previousUrl = WidgetPrefs.loadUrl(this, appWidgetId)
+            val previousType = WidgetPrefs.loadType(this, appWidgetId, slot = 1, defaultValue = "")
+            if (previousUrl != url || previousType != type) {
+                WidgetPrefs.clearCache(this, appWidgetId)
+            }
+
             WidgetPrefs.saveUrl(this, appWidgetId, url)
             WidgetPrefs.saveType(this, appWidgetId, slot = 1, type = type)
 
             val appWidgetManager = AppWidgetManager.getInstance(this)
-            WidgetProviderSmall.updateWidget(this, appWidgetManager, appWidgetId)
+            WidgetProviderSmall.refreshImmediate(applicationContext, appWidgetManager, appWidgetId)
 
             val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             setResult(RESULT_OK, resultValue)
