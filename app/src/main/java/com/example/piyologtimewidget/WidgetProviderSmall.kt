@@ -170,7 +170,7 @@ class WidgetProviderSmall : AppWidgetProvider() {
             }
 
             if (!powerSave) {
-                WidgetUpdateWorker.enqueue(context, appWidgetId)
+                WidgetUpdateJobService.schedule(context, appWidgetId)
             }
         }
 
@@ -209,7 +209,7 @@ class WidgetProviderSmall : AppWidgetProvider() {
                 } catch (e: Exception) {
                     renderFailure(appContext, appWidgetManager, appWidgetId, type, e)
                     if (TrackerCore.isRetryableError(e) && !isPowerSaveMode(appContext)) {
-                        WidgetUpdateWorker.enqueue(appContext, appWidgetId)
+                        WidgetUpdateJobService.schedule(appContext, appWidgetId)
                     }
                 } finally {
                     pendingResult?.finish()
@@ -263,7 +263,7 @@ class WidgetProviderSmall : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         for (appWidgetId in appWidgetIds) {
-            WidgetUpdateWorker.cancel(context, appWidgetId)
+            WidgetUpdateJobService.cancel(context, appWidgetId)
             WidgetPrefs.deleteAll(context, appWidgetId)
         }
     }
